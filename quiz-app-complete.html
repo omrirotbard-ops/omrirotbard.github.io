@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="description" content="חידון פסיכולוגיה אבנורמלית - אפליקציה לימודית עם 150+ שאלות">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="חידון פסיכו">
+    
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22חידון%20פסיכולוגיה%20אבנורמלית%22,%22short_name%22:%22חידון%20פסיכו%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%231e40af%22,%22orientation%22:%22portrait%22}">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Rubik', system-ui, -apple-system, sans-serif; }
+        body { margin: 0; padding: 0; background: #f9fafb; -webkit-tap-highlight-color: transparent; }
+        #root { min-height: 100vh; }
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(0px, env(safe-area-inset-left));
+                padding-right: max(0px, env(safe-area-inset-right));
+                padding-top: max(0px, env(safe-area-inset-top));
+                padding-bottom: max(0px, env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+    
+    <title>חידון פסיכולוגיה אבנורמלית</title>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // ============ מאגר השאלות ============
+        const FULL_QUESTION_BANK = [
+            {"question": "לפי קרנברג, מהי החשיבות המרכזית של השנים הראשונות לחיים?", "options": ["הן קובעות רק את רמת האינטליגנציה", "הן מהוות בסיס לבריאות ולפתולוגיה בבגרות", "הן משפיעות רק על קשרים חברתיים", "אין להן משמעות בבגרות"], "correctAnswer": "הן מהוות בסיס לבריאות ולפתולוגיה בבגרות"},
+            {"question": "מה קורה ככל שהפגיעה ההתפתחותית מוקדמת יותר?", "options": ["הפתולוגיה חמורה יותר", "הפתולוגיה קלה יותר", "אין קשר בין גיל הפגיעה לחומרה", "הפגיעה חולפת תמיד מעצמה"], "correctAnswer": "הפתולוגיה חמורה יותר"},
+            {"question": "מהי המשימה ההתפתחותית הראשונה לפי קרנברג?", "options": ["גיבוש זהות", "התגברות על הפיצול", "הפרדה בין העצמי לאחר", "פיתוח אמפתיה"], "correctAnswer": "הפרדה בין העצמי לאחר"},
+            {"question": "מה משמעות ההפרדה בין העצמי לאחר?", "options": ["הבנה שאני והאחר נפרדים", "הבנה שכל האנשים זהים", "יכולת לשלוט באחרים", "חוסר צורך בקשרים"], "correctAnswer": "הבנה שאני והאחר נפרדים"},
+            {"question": "כישלון בהפרדה בין העצמי לאחר עלול להוביל ל:", "options": ["ארגון פסיכוטי", "פרפקציוניזם", "תחושת עליונות", "הימנעות חברתית בלבד"], "correctAnswer": "ארגון פסיכוטי"},
+            {"question": "מהי חשיבה פסיכוטית בהקשר של כישלון בהפרדה בין עצמי לאחר?", "options": ["חשיבה שבה העצמי והאחר מעורבבים", "חשיבה מציאותית מאוד", "חשיבה ביקורתית מפותחת", "חשיבה מוסרנית"], "correctAnswer": "חשיבה שבה העצמי והאחר מעורבבים"},
+            {"question": "מהי המשימה ההתפתחותית השנייה לפי קרנברג?", "options": ["התפתחות מינית", "התגברות על הפיצול", "הימנעות מדחייה", "למידת כללים חברתיים"], "correctAnswer": "התגברות על הפיצול"},
+            {"question": "מהו פיצול?", "options": ["ראיית אדם כטוב ורע בו זמנית", "ראיית אובייקט כטוב לגמרי או רע לגמרי", "יכולת להבין מורכבות", "חוסר עניין באחרים"], "correctAnswer": "ראיית אובייקט כטוב לגמרי או רע לגמרי"},
+            {"question": "מהי התגברות תקינה על הפיצול?", "options": ["הבנה שטוב ורע יכולים להתקיים באותו אדם", "בחירה לראות רק את הטוב", "בחירה לראות רק את הרע", "הימנעות מכל קשר רגשי"], "correctAnswer": "הבנה שטוב ורע יכולים להתקיים באותו אדם"},
+            {"question": "מדוע הפיצול מארגן את העולם במצבי חרדה?", "options": ["כי הוא מאפשר לראות את העולם בצורה פשוטה וברורה יותר", "כי הוא מגביר מורכבות", "כי הוא משפר בוחן מציאות", "כי הוא מבטל רגשות"], "correctAnswer": "כי הוא מאפשר לראות את העולם בצורה פשוטה וברורה יותר"},
+            {"question": "מהי המשימה ההתפתחותית השלישית לפי קרנברג?", "options": ["גיבוש זהות", "חיפוש תשומת לב", "הסתגלות לעבודה", "פיתוח פחד מדחייה"], "correctAnswer": "גיבוש זהות"},
+            {"question": "מה נדרש כדי שתתפתח אישיות בריאה יותר לפי קרנברג?", "options": ["התמודדות טובה עם משימות ההתפתחות", "הימנעות מוחלטת מקשרים", "פיצול קבוע", "חוסר תלות בסביבה בילדות"], "correctAnswer": "התמודדות טובה עם משימות ההתפתחות"},
+            {"question": "לפי החומר, מתי האישיות מסיימת להתעצב?", "options": ["בערך בגיל 6", "בערך בגיל 12", "בערך בגיל 18", "בערך בגיל 30"], "correctAnswer": "בערך בגיל 18"},
+            {"question": "מה ההבדל בין הפרעת אישיות לבין רגישויות או קווים אישיותיים?", "options": ["רגישויות הן תמיד חמורות יותר מהפרעה", "הפרעה היא מצב שבו האישיות התעצבה סביב דפוס מסוים", "אין שום הבדל", "קווים אישיותיים תמיד דורשים אשפוז"], "correctAnswer": "הפרעה היא מצב שבו האישיות התעצבה סביב דפוס מסוים"},
+            {"question": "מהי אישיות לפי החומר?", "options": ["מערך של תכונות ותבניות התנהגות המייחדים את הפרט", "אוסף מצבים חולפים בלבד", "מחלה נפשית", "תגובה זמנית ללחץ"], "correctAnswer": "מערך של תכונות ותבניות התנהגות המייחדים את הפרט"},
+            {"question": "מה יוצר את האישיות לפי החומר?", "options": ["רק תורשה", "רק סביבה", "שילוב של תורשה וסביבה", "רק חינוך בבית הספר"], "correctAnswer": "שילוב של תורשה וסביבה"},
+            {"question": "ב-DSM-IV, מה כלל ציר I?", "options": ["הפרעות אישיות בלבד", "תסמונות קליניות אקוטיות", "תכונות אופי בלבד", "מצבים כרוניים בלבד"], "correctAnswer": "תסמונות קליניות אקוטיות"},
+            {"question": "ב-DSM-IV, מה כלל ציר II?", "options": ["הפרעות אישיות ומצבים כרוניים אחרים", "רק דיכאון", "רק סכיזופרניה", "רק הפרעות חרדה"], "correctAnswer": "הפרעות אישיות ומצבים כרוניים אחרים"},
+            {"question": "מה ההבדל המרכזי בין מצב לתכונה לפי החומר?", "options": ["מצב הוא קבוע ותכונה חולפת", "מצב עשוי לחלוף, תכונה מתארת דפוס יציב יותר", "אין הבדל ביניהם", "תכונה קיימת רק בילדות"], "correctAnswer": "מצב עשוי לחלוף, תכונה מתארת דפוס יציב יותר"},
+            {"question": "מהי קומורבידיות?", "options": ["אבחנה אחת בלבד", "קיום של כמה הפרעות במקביל", "מצב ללא אבחנה", "החלמה מהפרעה"], "correctAnswer": "קיום של כמה הפרעות במקביל"},
+            {"question": "מה קרה למבנה הצירים ב-DSM-5?", "options": ["נוספו עוד צירים", "בוטלו חמשת הצירים", "נשאר בדיוק כמו ב-DSM-IV", "נשאר רק ציר II"], "correctAnswer": "בוטלו חמשת הצירים"},
+            {"question": "מהו המאפיין המרכזי של הפרעת אישיות לפי DSM-5?", "options": ["דפוס מתמשך של התנסות פנימית והתנהגות הסוטה מציפיות התרבות", "אירוע חד פעמי", "תגובה זמנית לביקורת", "בעיה רפואית בלבד"], "correctAnswer": "דפוס מתמשך של התנסות פנימית והתנהגות הסוטה מציפיות התרבות"},
+            {"question": "באילו תחומים יכולה להתבטא הפרעת אישיות לפי DSM-5?", "options": ["קוגניציה, רגשות, תפקוד בין אישי ושליטה בדחפים", "גובה, משקל, גיל ומין", "שינה, תזונה וספורט בלבד", "יכולת לימודית בלבד"], "correctAnswer": "קוגניציה, רגשות, תפקוד בין אישי ושליטה בדחפים"},
+            {"question": "כמה תחומים לפחות צריכים להיות מעורבים כדי להתאים להגדרת הפרעת אישיות?", "options": ["אחד", "שניים", "שלושה בלבד", "כל הארבעה תמיד"], "correctAnswer": "שניים"},
+            {"question": "מה מאפיין דפוס של הפרעת אישיות?", "options": ["גמיש מאוד", "בלתי גמיש ומקיף מצבים רבים", "קיים רק בבית", "מופיע רק בזמן מבחן"], "correctAnswer": "בלתי גמיש ומקיף מצבים רבים"},
+            {"question": "הפרעת אישיות חייבת להוביל ל:", "options": ["מצוקה משמעותית או פגיעה בתפקוד", "הצלחה חברתית גבוהה", "שיפור תפקודי", "חוסר שינוי מוחלט בחיים"], "correctAnswer": "מצוקה משמעותית או פגיעה בתפקוד"},
+            {"question": "מתי ניתן לשחזר את תחילת הדפוס של הפרעת אישיות?", "options": ["לפחות לגיל ההתבגרות או הבגרות המוקדמת", "רק לגיל הינקות", "רק לאחר גיל 40", "רק בתקופת הזקנה"], "correctAnswer": "לפחות לגיל ההתבגרות או הבגרות המוקדמת"},
+            {"question": "מדוע הפרעת אישיות היא תלוית תרבות?", "options": ["כי כל תרבות מגדירה ציפיות שונות להתנהגות", "כי היא קיימת רק בתרבות אחת", "כי אין לה קשר להתנהגות", "כי היא אינה קשורה לחברה"], "correctAnswer": "כי כל תרבות מגדירה ציפיות שונות להתנהגות"},
+            {"question": "מדוע אבחון הפרעות אישיות עלול להיות בעייתי ושיפוטי?", "options": ["כי ההפרעה נתפסת לעיתים כמהות של האדם ולא כמחלה שממנה הוא סובל", "כי אין בהן שום פגיעה", "כי הן תמיד חולפות מהר", "כי הן לא משפיעות על הסביבה"], "correctAnswer": "כי ההפרעה נתפסת לעיתים כמהות של האדם ולא כמחלה שממנה הוא סובל"},
+            {"question": "מה נכון לומר על אנשים עם הפרעות אישיות לפי החומר?", "options": ["הם לרוב אינם סובלים כלל", "הם הרבה פעמים סובלים וגם גורמים סבל לסביבה", "הם תמיד מודעים לגמרי לדפוסים שלהם", "הם לעולם לא חווים קונפליקטים"], "correctAnswer": "הם הרבה פעמים סובלים וגם גורמים סבל לסביבה"},
+            {"question": "איזה אשכול מכונה 'האשכול המוזר'?", "options": ["אשכול A", "אשכול B", "אשכול C", "אשכול D"], "correctAnswer": "אשכול A"},
+            {"question": "מהו המאפיין המרכזי של הפרעת אישיות פרנואידית?", "options": ["צורך בהערצה", "חשדנות וחוסר אמון", "פחד מדחייה", "אימפולסיביות"], "correctAnswer": "חשדנות וחוסר אמון"},
+            {"question": "מהו המאפיין המרכזי של הפרעת אישיות נרקיסיסטית?", "options": ["צורך בהערצה", "פחד מדחייה", "בדידות", "פרפקציוניזם"], "correctAnswer": "צורך בהערצה"},
+            {"question": "מהו המאפיין המרכזי של הפרעת אישיות היסטריונית?", "options": ["חיפוש תשומת לב", "חשדנות", "בדידות", "פרפקציוניזם"], "correctAnswer": "חיפוש תשומת לב"},
+            {"question": "מהו המאפיין המרכזי ביותר של BPD?", "options": ["חוסר יציבות", "חשדנות", "סדר וניקיון", "הימנעות חברתית"], "correctAnswer": "חוסר יציבות"},
+            {"question": "מהו המאפיין המרכזי של OCPD?", "options": ["פרפקציוניזם קיצוני", "פחד מנטישה", "חשדנות", "גרנדיוזיות"], "correctAnswer": "פרפקציוניזם קיצוני"},
+            {"question": "מהי סכיזופרניה לפי החומר?", "options": ["הפרעת האישיות החמורה ביותר", "מחלת הנפש הקשה ביותר בפסיכיאטריה ובפסיכולוגיה", "סוג של הפרעת חרדה", "תגובה זמנית ללחץ"], "correctAnswer": "מחלת הנפש הקשה ביותר בפסיכיאטריה ובפסיכולוגיה"},
+            {"question": "מהי פסיכוזה?", "options": ["חרדה קיצונית", "אובדן מתמשך של הקשר עם המציאות", "דיכאון חמור", "הפרעת אישיות"], "correctAnswer": "אובדן מתמשך של הקשר עם המציאות"},
+            {"question": "מהו בוחן מציאות?", "options": ["היכולת לראות את המציאות פחות או יותר כפי שהיא", "היכולת לזכור מידע", "היכולת לפתור בעיות", "היכולת לשלוט באחרים"], "correctAnswer": "היכולת לראות את המציאות פחות או יותר כפי שהיא"},
+            {"question": "מהו אחד המאפיינים המרכזיים של פסיכוזה?", "options": ["קושי להבחין בין דמיון למציאות", "עודף ביטחון עצמי", "צורך בהערצה", "פרפקציוניזם"], "correctAnswer": "קושי להבחין בין דמיון למציאות"},
+            {"question": "מהי דלוזיה?", "options": ["מחשבת שווא שאינה ניתנת להפרכה", "זיכרון שגוי", "רגש עוצמתי", "הזיה שמיעתית"], "correctAnswer": "מחשבת שווא שאינה ניתנת להפרכה"},
+            {"question": "מה מאפיין דלוזיה?", "options": ["אפשר לשכנע את האדם בקלות שהיא שגויה", "היא אינה ניתנת לערעור באמצעות היגיון או ראיות", "היא תמיד נכונה", "היא מופיעה רק בחלום"], "correctAnswer": "היא אינה ניתנת לערעור באמצעות היגיון או ראיות"},
+            {"question": "מהי הלוצינציה?", "options": ["מחשבת שווא", "תפיסה תחושתית ללא גירוי חיצוני", "פחד מוגזם", "אשליה אופטית בלבד"], "correctAnswer": "תפיסה תחושתית ללא גירוי חיצוני"},
+            {"question": "איזו הלוצינציה היא הנפוצה ביותר בסכיזופרניה?", "options": ["ראייה", "ריח", "שמיעת קולות", "טעם"], "correctAnswer": "שמיעת קולות"},
+            {"question": "מי טבע את המונח סכיזופרניה?", "options": ["פרויד", "בלוילר", "קרנברג", "קוהוט"], "correctAnswer": "בלוילר"},
+            {"question": "מה פירוש המילה סכיזופרניה?", "options": ["פיצול אישיות", "שבר הנפש", "אובדן זיכרון", "חרדה קיצונית"], "correctAnswer": "שבר הנפש"},
+            {"question": "איזה מהבאים הוא קריטריון DSM-5 לסכיזופרניה?", "options": ["לפחות שני תסמינים אופייניים", "חובה פגיעה בזיכרון", "חובה פגיעה אינטלקטואלית", "חובה דיכאון"], "correctAnswer": "לפחות שני תסמינים אופייניים"},
+        ];
+
+        function QuizApp() {
+            const [screen, setScreen] = useState('menu');
+            const [mode, setMode] = useState(null);
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [selectedQuestions, setSelectedQuestions] = useState([]);
+            const [userAnswers, setUserAnswers] = useState({});
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [stats, setStats] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('quizStats');
+                    return saved ? JSON.parse(saved) : { total: 0, average: 0, mistakes: [] };
+                } catch {
+                    return { total: 0, average: 0, mistakes: [] };
+                }
+            });
+
+            const startNewQuiz = (selectedMode) => {
+                const shuffled = [...FULL_QUESTION_BANK].sort(() => Math.random() - 0.5);
+                const questions = shuffled.slice(0, 30);
+
+                const questionsWithShuffled = questions.map(q => {
+                    const indexed = q.options.map((opt, idx) => ({ text: opt, idx }));
+                    indexed.sort(() => Math.random() - 0.5);
+                    return {
+                        ...q,
+                        shuffledOptions: indexed.map(o => o.text),
+                        correctIndex: indexed.findIndex(o => o.text === q.correctAnswer),
+                    };
+                });
+
+                setSelectedQuestions(questionsWithShuffled);
+                setMode(selectedMode);
+                setScreen('quiz');
+                setCurrentQuestion(0);
+                setUserAnswers({});
+                setSelectedAnswer(null);
+                setShowFeedback(false);
+            };
+
+            const handleSelectAnswer = (index) => {
+                setSelectedAnswer(index);
+                if (mode === 'learn') {
+                    setShowFeedback(true);
+                }
+            };
+
+            const handleNext = () => {
+                const correct = selectedAnswer === selectedQuestions[currentQuestion].correctIndex;
+                const newAnswers = { ...userAnswers, [currentQuestion]: { answer: selectedAnswer, correct } };
+                setUserAnswers(newAnswers);
+
+                if (currentQuestion < selectedQuestions.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                    setSelectedAnswer(null);
+                    setShowFeedback(false);
+                } else {
+                    calculateResults(newAnswers);
+                }
+            };
+
+            const calculateResults = (answers) => {
+                const correct = Object.values(answers).filter(a => a?.correct).length;
+                const total = selectedQuestions.length;
+                const percentage = Math.round((correct / total) * 100);
+
+                const newStats = {
+                    total: stats.total + 1,
+                    average: Math.round(((stats.average * stats.total + percentage) / (stats.total + 1))),
+                    mistakes: stats.mistakes
+                };
+
+                try {
+                    localStorage.setItem('quizStats', JSON.stringify(newStats));
+                } catch (e) {
+                    console.log('Storage error:', e);
+                }
+                
+                setStats(newStats);
+                setUserAnswers(answers);
+                setScreen('results');
+            };
+
+            if (screen === 'menu') {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center p-4">
+                        <div className="max-w-md w-full">
+                            <div className="text-center mb-12">
+                                <div className="text-6xl mb-4">🧠</div>
+                                <h1 className="text-4xl font-bold text-white mb-2">חידון פסיכולוגיה</h1>
+                                <p className="text-blue-100 text-lg">אבנורמלית</p>
+                            </div>
+
+                            <div className="space-y-3 mb-8">
+                                <button onClick={() => startNewQuiz('learn')} className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl transition">
+                                    📚 מצב למידה
+                                </button>
+                                <button onClick={() => startNewQuiz('test')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-xl transition">
+                                    ✏️ מצב מבחן
+                                </button>
+                            </div>
+
+                            <div className="bg-white rounded-xl p-6 text-center">
+                                <p className="text-gray-600 mb-3">📊 הסטטיסטיקות שלך</p>
+                                <div className="flex justify-between">
+                                    <div>
+                                        <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
+                                        <p className="text-sm text-gray-600">חידונים</p>
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-bold text-green-600">{stats.average}%</div>
+                                        <p className="text-sm text-gray-600">ממוצע</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (screen === 'quiz' && selectedQuestions.length > 0) {
+                const question = selectedQuestions[currentQuestion];
+                const isCorrect = selectedAnswer === question.correctIndex;
+
+                return (
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 py-8">
+                        <div className="max-w-2xl w-full">
+                            <div className="bg-white rounded-xl shadow-lg p-8">
+                                <div className="mb-6">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-sm font-bold text-gray-700">שאלה {currentQuestion + 1}/30</span>
+                                        <span className="text-sm text-gray-600">{Math.round(((currentQuestion + 1)/30)*100)}%</span>
+                                    </div>
+                                    <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div className="h-full bg-blue-600 transition-all" style={{ width: `${((currentQuestion + 1)/30)*100}%` }}></div>
+                                    </div>
+                                </div>
+
+                                <h2 className="text-2xl font-bold text-gray-800 mb-8">{question.question}</h2>
+
+                                <div className="space-y-3 mb-8">
+                                    {question.shuffledOptions.map((option, idx) => (
+                                        <button
+                                            key={idx}
+                                            onClick={() => handleSelectAnswer(idx)}
+                                            className={`w-full p-4 text-right rounded-lg border-2 transition ${
+                                                selectedAnswer === idx
+                                                    ? isCorrect && showFeedback ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'
+                                                    : 'border-gray-300 hover:border-blue-400'
+                                            }`}
+                                        >
+                                            <span className="font-medium">{option}</span>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {showFeedback && (
+                                    <div className={`p-4 rounded-lg mb-6 ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                        <p className="font-bold">{isCorrect ? '✓ נכון!' : '✗ לא נכון'}</p>
+                                        <p className="text-sm mt-2">התשובה הנכונה: {question.correctAnswer}</p>
+                                    </div>
+                                )}
+
+                                <button
+                                    onClick={handleNext}
+                                    disabled={selectedAnswer === null}
+                                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white font-bold py-3 rounded-lg transition"
+                                >
+                                    {currentQuestion === 29 ? 'סיום ✓' : 'הבא'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (screen === 'results') {
+                const correct = Object.values(userAnswers).filter(a => a?.correct).length;
+                const percentage = Math.round((correct / 30) * 100);
+
+                return (
+                    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 py-8">
+                        <div className="max-w-2xl w-full bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div className={`p-8 text-white text-center ${percentage >= 80 ? 'bg-green-600' : percentage >= 60 ? 'bg-yellow-600' : 'bg-red-600'}`}>
+                                <h1 className="text-4xl font-bold mb-2">📊 התוצאות שלך</h1>
+                                <p className="text-lg">{correct}/30 תשובות נכונות</p>
+                            </div>
+
+                            <div className="p-8">
+                                <div className="text-center mb-8">
+                                    <div className="text-6xl font-bold text-blue-600">{percentage}%</div>
+                                    <p className="text-gray-600 mt-2">
+                                        {percentage >= 80 ? '✨ מצוין!' : percentage >= 60 ? '👍 טוב' : '📚 צריך לתרגל'}
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={() => setScreen('menu')}
+                                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition"
+                                >
+                                    חזור לתפריט הראשי
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+        }
+
+        ReactDOM.render(<QuizApp />, document.getElementById('root'));
+    </script>
+    
+    <script>
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+const CACHE_NAME = 'quiz-app-v1';
+self.addEventListener('install', (e) => {
+    e.waitUntil(self.skipWaiting());
+});
+self.addEventListener('activate', (e) => {
+    e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+    e.respondWith(
+        caches.match(e.request).catch(() => fetch(e.request))
+    );
+});
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl).catch(err => console.log('SW Error:', err));
+        }
+    </script>
+</body>
+</html>
